@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Atendimento & Calculadora — Lógo Internet</title>
+<style>
+  :root {
+    --bg: #07131e;
+    --card: #0e2233;
+    --card-border: #1e3a52;
+    --teal: #00b894;
+    --teal-dark: #008f72;
+    --cyan: #00cec9;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --highlight: #133149;
+    --success-bg: #064e3b;
+    --success-border: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 16px; line-height: 1.5; }
+  .container { max-width: 1120px; margin: 0 auto; }
+  header {
+    background: linear-gradient(135deg, #0b253a 0%, #0f3652 100%);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { font-size: 1.35rem; color: var(--cyan); letter-spacing: 0.3px; }
+  header p { font-size: 0.88rem; color: var(--muted); }
+  .badge {
+    background: rgba(0, 184, 148, 0.15);
+    border: 1px solid var(--teal);
+    color: var(--teal);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    color: var(--cyan);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--highlight);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    gap: 10px;
+  }
+  .item-info strong { display: block; font-size: 0.93rem; }
+  .item-info span { font-size: 0.8rem; color: var(--muted); }
+  .counter { display: flex; align-items: center; gap: 8px; }
+  .counter button {
+    width: 32px; height: 32px;
+    border-radius: 6px; border: 1px solid var(--teal);
+    background: transparent; color: var(--text);
+    font-size: 1.1rem; font-weight: bold; cursor: pointer;
+    transition: 0.15s;
+  }
+  .counter button:hover { background: var(--teal); color: #041019; }
+  .counter input {
+    width: 48px; text-align: center;
+    background: #07131e; border: 1px solid var(--card-border);
+    color: var(--text); font-size: 1rem; font-weight: bold;
+    border-radius: 6px; padding: 5px;
+  }
+  .summary-box {
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 14px;
+  }
+  .summary-metrics {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 10px; font-size: 0.9rem; color: #a7f3d0;
+  }
+  .rec-plan { font-size: 1.3rem; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+  .rec-upgrade { font-size: 0.88rem; color: #6ee7b7; margin-bottom: 10px; }
+  .pitch-box {
+    background: rgba(0,0,0,0.28);
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+    border-left: 3px solid var(--cyan);
+  }
+  .btn-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .btn {
+    background: var(--teal);
+    color: #041019;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--cyan); }
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--muted);
+  }
+  .btn-secondary:hover { border-color: var(--text); color: var(--text); background: transparent; }
+  .msg-card {
+    background: var(--highlight);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .msg-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .msg-header strong { font-size: 0.92rem; color: #e2e8f0; }
+  textarea {
+    width: 100%; background: #07131e; color: #cbd5e1;
+    border: 1px solid var(--card-border); border-radius: 6px;
+    padding: 8px; font-size: 0.82rem; resize: vertical;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 6px; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--card-border); text-align: left; }
+  th { color: var(--cyan); font-weight: 700; background: #091926; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: var(--teal); color: #041019;
+    padding: 10px 18px; border-radius: 8px;
+    font-weight: 700; font-size: 0.9rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    opacity: 0; pointer-events: none; transition: 0.25s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>LÓGO INTERNET — Painel Rápido de Atendimento</h1>
+      <p>Calculadora de banda por equipamentos + mensagens prontas para WhatsApp (100% offline)</p>
+    </div>
+    <span class="badge">Base: 10 Mega/aparelho + 20% folga</span>
+  </header>
+
+  <div class="grid">
+    <!-- COLUNA ESQUERDA: CALCULADORA -->
+    <div>
+      <div class="card">
+        <h2>
+          <span>1. Calculadora de Banda</span>
+          <button class="btn btn-secondary" onclick="resetCalc()" style="padding:4px 10px; font-size:0.78rem;">Zerar tudo</button>
+        </h2>
+
+        <div id="items-container"></div>
+
+        <div class="summary-box">
+          <div class="summary-metrics">
+            <span>📱 Total de aparelhos: <strong id="tot-devices">0</strong></span>
+            <span>⚡ Consumo c/ folga (20%): <strong id="tot-mbps">0 Mega</strong></span>
+          </div>
+          <div class="rec-plan" id="rec-plan">150 MEGA (MEME) — R$ 87,99/mês</div>
+          <div class="rec-upgrade" id="rec-upgrade">Opção Upgrade: 300 MEGA (PLAY) — R$ 109,99/mês</div>
+          <div class="pitch-box" id="rec-pitch"></div>
+          <div class="btn-row">
+            <button class="btn" onclick="copyPitch()">📋 Copiar argumento para WhatsApp</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Tabela Oficial de Planos (Cola Rápida)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Plano</th>
+                <th>Pontualidade</th>
+                <th>Normal</th>
+                <th>Roteador</th>
+                <th>Lógo Play</th>
+                <th>Aparelhos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>50M LIGHT</strong></td><td>R$ 69,99</td><td>R$ 79,99</td><td>Wi-Fi 2.4GHz</td><td>Basic</td><td>1 a 3</td></tr>
+              <tr><td><strong>150M MEME</strong></td><td>R$ 87,99</td><td>R$ 97,99</td><td>Wi-Fi 5G</td><td>Basic</td><td>4 a 6</td></tr>
+              <tr><td><strong>300M PLAY</strong></td><td>R$ 109,99</td><td>R$ 119,99</td><td>Wi-Fi 5G</td><td>Basic</td><td>6 a 10</td></tr>
+              <tr><td><strong>400M CRUSH</strong></td><td>R$ 129,99</td><td>R$ 149,99</td><td>Wi-Fi 5G</td><td><strong>Full</strong></td><td>10 a 15</td></tr>
+              <tr><td><strong>600M CINEFLIX</strong></td><td>R$ 147,99</td><td>R$ 167,99</td><td>Wi-Fi 5G</td><td><strong>Full</strong></td><td>15 a 20</td></tr>
+              <tr><td><strong>800M GAMMER</strong></td><td>R$ 167,99</td><td>R$ 187,99</td><td><strong>Wi-Fi 6G</strong></td><td><strong>Full</strong></td><td>20+</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
+          Condições: Fidelidade 12 meses | Taxa de ativação: R$ 100,00 | Suporte 24h | Lógo Play é cortesia.
+        </p>
+      </div>
+    </div>
+
+    <!-- COLUNA DIREITA: MENSAGENS WHATSAPP -->
+    <div>
+      <div class="card">
+        <h2>3. Mensagens Prontas (1 Clique)</h2>
+
+        <div class="msg-card">
+          <div class="msg-header">
+            <strong>A) Pergunta de Sondagem (Início)</strong>
+            <button class="btn" onclick="copyText('msg-sondagem')" style="padding:5px 10px; font-size:0.8rem;">Copiar</button>
+          </div>
+          <textarea id="msg-sondagem" rows="5">Olá! Tudo bem? 😊
+Para eu te indicar o plano da *Lógo Internet* com o melhor custo-benefício (sem você pagar por velocidade à toa), me responde rapidinho:
+
+1️⃣ Quantos aparelhos (celulares, Smart TVs, notebooks) costumam ficar conectados ao mesmo tempo?
+2️⃣ Vocês usam mais para redes sociais/filmes ou também para home office e jogos online?</textarea>
+        </div>
+
+        <div class="msg-card">
+          <div class="msg-header">
+            <strong>B) Tabela Campeã de Vendas (150M a 800M)</strong>
+            <button class="btn" onclick="copyText('msg-tabela')" style="padding:5px 10px; font-size:0.8rem;">Copiar</button>
+          </div>
+          <textarea id="msg-tabela" rows="14">🌐 *PLANOS LÓGO INTERNET — ULTRA VELOCIDADE* 🚀
+Escolha a conexão ideal para a sua casa:
+
+⚡ *150 MEGA (MEME)* — *R$ 87,99/mês* _(pagando até o vencimento)_
+▪️ Ideal para *4 a 6 aparelhos* (redes sociais + TV)
+▪️ Roteador Wi-Fi 5G grátis | Lógo Play (Basic)
+
+🔥 *300 MEGA (PLAY)* — *R$ 109,99/mês* _(pagando até o vencimento)_
+▪️ Ideal para *6 a 10 aparelhos* (família + Smart TV)
+▪️ Roteador Wi-Fi 5G grátis | Lógo Play (Basic)
+
+⭐ *400 MEGA (CRUSH)* — *R$ 129,99/mês* _(pagando até o vencimento)_
+▪️ Ideal para *10 a 15 aparelhos* (home office + TVs 4K)
+▪️ Roteador Wi-Fi 5G grátis | *Lógo Play (Full)*
+
+🎬 *600 MEGA (CINEFLIX)* — *R$ 147,99/mês* _(pagando até o vencimento)_
+▪️ Ideal para *15 a 20 aparelhos* (casa grande + streaming)
+▪️ Roteador Wi-Fi 5G grátis | *Lógo Play (Full)*
+
+🎮 *800 MEGA (GAMMER)* — *R$ 167,99/mês* _(pagando até o vencimento)_
+▪️ Ideal para *20+ aparelhos* (jogos online e máxima performance)
+▪️ *Roteador Wi-Fi 6G grátis* | *Lógo Play (Full)*
+
+📌 _Condições: Fidelidade 12 meses | Taxa de ativação: R$ 100,00 | Suporte 24h._
+
+Me diz *quantos aparelhos* costumam usar aí na sua casa que eu te indico a melhor opção! 😉</textarea>
+        </div>
+
+        <div class="msg-card" style="margin-bottom:0;">
+          <div class="msg-header">
+            <strong>C) Fechamento / Coleta de Dados</strong>
+            <button class="btn" onclick="copyText('msg-fechamento')" style="padding:5px 10px; font-size:0.8rem;">Copiar</button>
+          </div>
+          <textarea id="msg-fechamento" rows="8">Perfeito! Para agilizar o seu cadastro e agendar a instalação da *Lógo Internet*, me envia por favor:
+
+▪️ *Nome completo:*
+▪️ *CPF e Data de Nascimento:*
+▪️ *RG:*
+▪️ *Telefone / WhatsApp:*
+▪️ *E-mail:*
+▪️ *Endereço completo com CEP e ponto de referência:*
+▪️ *Melhor dia de vencimento:*</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copiado para a área de transferência!</div>
+
+<script>
+  const categories = [
+    { id: 'cel', name: 'Celulares / Tablets', desc: 'Redes sociais, WhatsApp, vídeos curtos (10 Mega cada)', mbps: 10, qty: 3 },
+    { id: 'tvhd', name: 'Smart TV — Full HD', desc: 'Netflix, YouTube, Globoplay em 1080p (10 Mega cada)', mbps: 10, qty: 1 },
+    { id: 'tv4k', name: 'Smart TV — 4K Ultra HD', desc: 'Streaming 4K pesado (25 Mega cada)', mbps: 25, qty: 1 },
+    { id: 'pc', name: 'Notebooks / PCs', desc: 'Home office, reuniões e estudos (20 Mega cada)', mbps: 20, qty: 0 },
+    { id: 'game', name: 'Consoles / PC Gamer', desc: 'Jogos online e downloads grandes (40 Mega cada)', mbps: 40, qty: 0 },
+    { id: 'cam', name: 'Câmeras Wi-Fi / IoT', desc: 'Monitoramento e casa conectada (5 Mega cada)', mbps: 5, qty: 0 }
+  ];
+
+  function renderItems() {
+    const container = document.getElementById('items-container');
+    container.innerHTML = '';
+    categories.forEach((item, index) => {
+      const div = document.createElement('div');
+      div.className = 'item-row';
+      div.innerHTML = `
+        <div class="item-info">
+          <strong>${item.name}</strong>
+          <span>${item.desc}</span>
+        </div>
+        <div class="counter">
+          <button onclick="changeQty(${index}, -1)">−</button>
+          <input type="number" min="0" value="${item.qty}" onchange="setQty(${index}, this.value)">
+          <button onclick="changeQty(${index}, 1)">+</button>
+        </div>
+      `;
+      container.appendChild(div);
+    });
+    calculate();
+  }
+
+  function changeQty(index, delta) {
+    categories[index].qty = Math.max(0, categories[index].qty + delta);
+    renderItems();
+  }
+
+  function setQty(index, val) {
+    categories[index].qty = Math.max(0, parseInt(val) || 0);
+    calculate();
+  }
+
+  function resetCalc() {
+    categories.forEach(c => c.qty = 0);
+    renderItems();
+  }
+
+  function calculate() {
+    let totalDevices = 0;
+    let rawMbps = 0;
+    categories.forEach(c => {
+      totalDevices += c.qty;
+      rawMbps += c.qty * c.mbps;
+    });
+    const recommendedMbps = Math.ceil(rawMbps * 1.2); // +20% folga
+
+    document.getElementById('tot-devices').innerText = totalDevices;
+    document.getElementById('tot-mbps').innerText = recommendedMbps + ' Mega';
+
+    let plan = '', upgrade = '', pitch = '';
+
+    if (recommendedMbps <= 50) {
+      plan = '50 MEGA (LIGHT) — R$ 69,99/mês';
+      upgrade = 'Opção Upgrade: 150 MEGA (MEME) — R$ 87,99/mês (já vem com Roteador 5G!)';
+      pitch = `Para *${totalDevices} aparelho(s)*, o plano *50 Mega (LIGHT)* por *R$ 69,99/mês* atende o básico. Porém, por apenas R$ 18 a mais, recomendo o *150 Mega (R$ 87,99)* que já entrega o *Roteador Wi-Fi 5G* grátis!`;
+    } else if (recommendedMbps <= 150) {
+      plan = '150 MEGA (MEME) — R$ 87,99/mês';
+      upgrade = 'Opção Upgrade: 300 MEGA (PLAY) — R$ 109,99/mês (o dobro de velocidade!)';
+      pitch = `Para *${totalDevices} aparelho(s)* conectados, o consumo estimado é de *${recommendedMbps} Mega*. O plano *150 Mega (MEME)* por *R$ 87,99/mês* (com Roteador Wi-Fi 5G grátis e Lógo Play Basic) atende com folga e sem travamentos!`;
+    } else if (recommendedMbps <= 300) {
+      plan = '300 MEGA (PLAY) — R$ 109,99/mês';
+      upgrade = 'Opção Upgrade: 400 MEGA (CRUSH) — R$ 129,99/mês (libera o Lógo Play Full!)';
+      pitch = `Com *${totalDevices} aparelho(s)* na casa (estimativa de *${recommendedMbps} Mega*), o plano *300 Mega (PLAY)* por *R$ 109,99/mês* é o ideal: garante estabilidade para toda a família à noite com Roteador Wi-Fi 5G grátis!`;
+    } else if (recommendedMbps <= 400) {
+      plan = '400 MEGA (CRUSH) — R$ 129,99/mês';
+      upgrade = 'Opção Upgrade: 600 MEGA (CINEFLIX) — R$ 147,99/mês (+200 Mega por R$ 18)';
+      pitch = `Para *${totalDevices} aparelho(s)* (*${recommendedMbps} Mega* estimados), o plano *400 Mega (CRUSH)* por *R$ 129,99/mês* entrega ultra velocidade e já libera o *Lógo Play (Full)* incluso sem custo extra!`;
+    } else if (recommendedMbps <= 600) {
+      plan = '600 MEGA (CINEFLIX) — R$ 147,99/mês';
+      upgrade = 'Opção Upgrade: 800 MEGA (GAMMER) — R$ 167,99/mês (Roteador Wi-Fi 6G grátis!)';
+      pitch = `Para *${totalDevices} aparelho(s)* (*${recommendedMbps} Mega* estimados), o plano *600 Mega (CINEFLIX)* por *R$ 147,99/mês* dá folga total para streaming 4K e downloads simultâneos, já com *Lógo Play (Full)*!`;
+    } else {
+      plan = '800 MEGA (GAMMER) — R$ 167,99/mês';
+      upgrade = 'Plano Máximo — Único com Roteador Wi-Fi 6G (Wi-Fi 6) grátis!';
+      pitch = `Para *${totalDevices} aparelho(s)* (*${recommendedMbps} Mega* estimados), o ideal é o *800 Mega (GAMMER)* por *R$ 167,99/mês*: ele é o único com *Roteador Wi-Fi 6G* grátis, preparado para gerenciar dezenas de aparelhos sem lag!`;
+    }
+
+    document.getElementById('rec-plan').innerText = plan;
+    document.getElementById('rec-upgrade').innerText = upgrade;
+    document.getElementById('rec-pitch').innerText = pitch;
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function copyPitch() {
+    const text = document.getElementById('rec-pitch').innerText;
+    navigator.clipboard.writeText(text).then(() => showToast('Argumento personalizado copiado!'));
+  }
+
+  function copyText(id) {
+    const el = document.getElementById(id);
+    navigator.clipboard.writeText(el.value).then(() => showToast('Mensagem copiada para o WhatsApp!'));
+  }
+
+  renderItems();
+</script>
+</body>
+</html>
